@@ -1,0 +1,2388 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <title>مقياس بيك للاكتئاب النفسي (BDI)</title>
+
+    <!-- Arabic Fonts: Cairo & Tajawal with clean system fallbacks -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        /* =========================================================
+           1. DESIGN TOKENS & CALM CLINICAL PALETTE (100% STATIC)
+           ========================================================= */
+        :root {
+            --bg-page: #F8FAFC;
+            --bg-card: #FFFFFF;
+            --bg-subtle: #F1F5F9;
+            --border-soft: #E2E8F0;
+            --border-strong: #CBD5E1;
+
+            --primary: #1E4E79;
+            --primary-dark: #163B5C;
+            --primary-light: #EDF4FA;
+            --secondary: #0F766E;
+            --secondary-light: #F0FDFA;
+
+            --text-main: #0F172A;
+            --text-body: #334155;
+            --text-muted: #64748B;
+
+            /* Severity Semantic Colors */
+            --sev-none: #10B981;
+            --sev-none-bg: #ECFDF5;
+            --sev-mild: #0284C7;
+            --sev-mild-bg: #F0F9FF;
+            --sev-mod: #D97706;
+            --sev-mod-bg: #FFFBEB;
+            --sev-sev: #EA580C;
+            --sev-sev-bg: #FFF7ED;
+            --sev-vsev: #DC2626;
+            --sev-vsev-bg: #FEF2F2;
+
+            --safe-top: env(safe-area-inset-top, 0px);
+            --safe-bottom: env(safe-area-inset-bottom, 0px);
+        }
+
+        /* Strict Reset & Anti-Horizontal-Scroll */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            width: 100%;
+            max-width: 100%;
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+            -webkit-text-size-adjust: 100%;
+        }
+
+        body {
+            font-family: 'Cairo', 'Tajawal', system-ui, Tahoma, sans-serif;
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            line-height: 1.65;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            -webkit-font-smoothing: antialiased;
+            padding-bottom: var(--safe-bottom);
+        }
+
+        /* Prevent iOS Safari zoom on inputs */
+        input, select, textarea {
+            font-family: inherit;
+            font-size: 16px;
+        }
+
+        button {
+            font-family: inherit;
+            cursor: pointer;
+            border: none;
+            background: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .print-only {
+            display: none;
+        }
+
+        /* =========================================================
+           2. HEADER & 3-STEP STATIC STEPPER
+           ========================================================= */
+        .app-header {
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            background: #FFFFFF;
+            border-bottom: 1px solid var(--border-soft);
+            padding-top: var(--safe-top);
+            width: 100%;
+        }
+
+        .header-inner {
+            max-width: 820px;
+            margin: 0 auto;
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .brand-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .brand-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: var(--primary);
+            color: #FFFFFF;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .brand-title {
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--text-main);
+            line-height: 1.3;
+        }
+
+        .brand-sub {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .saved-trigger {
+            min-height: 42px;
+            padding: 6px 12px;
+            border-radius: 10px;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-soft);
+            color: var(--text-main);
+            font-size: 12.5px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .saved-badge {
+            background: var(--primary);
+            color: #FFFFFF;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 1px 7px;
+            border-radius: 99px;
+        }
+
+        .stepper-bar {
+            background: #FFFFFF;
+            border-bottom: 1px solid var(--border-soft);
+            width: 100%;
+        }
+
+        .stepper-inner {
+            max-width: 820px;
+            margin: 0 auto;
+            padding: 8px 16px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .step-btn {
+            min-height: 44px;
+            padding: 8px 10px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-muted);
+            background: var(--bg-page);
+            border: 1px solid var(--border-soft);
+        }
+
+        .step-btn.active {
+            background: var(--primary-light);
+            color: var(--primary);
+            border-color: var(--primary);
+            font-weight: 800;
+        }
+
+        .step-num {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--border-soft);
+            color: var(--text-body);
+            font-size: 12px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .step-btn.active .step-num {
+            background: var(--primary);
+            color: #FFFFFF;
+        }
+
+        /* =========================================================
+           3. MAIN CONTAINER, CARDS & BUTTONS
+           ========================================================= */
+        .app-main {
+            flex: 1;
+            width: 100%;
+            max-width: 820px;
+            margin: 0 auto;
+            padding: 20px 16px 32px;
+        }
+
+        .stack-lg {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .stack-md {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-soft);
+            border-radius: 14px;
+            padding: 20px;
+            width: 100%;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 12px;
+        }
+
+        .sub-note {
+            font-size: 12.5px;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+        }
+
+        .btn {
+            min-height: 44px;
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border: 1px solid transparent;
+        }
+
+        .btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #FFFFFF;
+        }
+
+        .btn-secondary {
+            background: var(--secondary);
+            color: #FFFFFF;
+        }
+
+        .btn-outline {
+            background: #FFFFFF;
+            color: var(--text-main);
+            border-color: var(--border-strong);
+        }
+
+        .btn-soft {
+            background: var(--bg-subtle);
+            color: var(--text-main);
+            border-color: var(--border-soft);
+        }
+
+        .btn-danger-outline {
+            background: #FFFFFF;
+            color: var(--sev-vsev);
+            border-color: #FECACA;
+        }
+
+        .actions-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .actions-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* =========================================================
+           4. STEP 1: INTRO SVG, FORM & CRITERIA TABLE
+           ========================================================= */
+        .intro-banner {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 16px;
+            border-radius: 12px;
+            background: var(--primary-light);
+            border: 1px solid #D4E4F2;
+            margin-bottom: 18px;
+        }
+
+        .intro-banner-text h2 {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--primary-dark);
+            margin-bottom: 4px;
+        }
+
+        .intro-banner-text p {
+            font-size: 13px;
+            color: var(--text-body);
+        }
+
+        .instructions-box {
+            background: var(--bg-page);
+            border: 1px solid var(--border-soft);
+            border-right: 4px solid var(--secondary);
+            border-radius: 10px;
+            padding: 14px 16px;
+            margin-bottom: 18px;
+            font-size: 13.5px;
+            color: var(--text-main);
+            font-weight: 600;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--text-body);
+            margin-bottom: 6px;
+        }
+
+        .form-control {
+            width: 100%;
+            min-height: 44px;
+            padding: 9px 12px;
+            border-radius: 10px;
+            border: 1px solid var(--border-strong);
+            background: #FFFFFF;
+            color: var(--text-main);
+            font-weight: 600;
+            outline: none;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary);
+        }
+
+        textarea.form-control {
+            resize: vertical;
+            line-height: 1.7;
+            padding: 12px 14px;
+        }
+
+        .gender-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+
+        .gender-btn {
+            min-height: 44px;
+            border-radius: 10px;
+            border: 1px solid var(--border-strong);
+            background: #FFFFFF;
+            font-size: 13.5px;
+            font-weight: 700;
+            color: var(--text-body);
+        }
+
+        .gender-btn.selected {
+            border-color: var(--primary);
+            background: var(--primary-light);
+            color: var(--primary);
+            font-weight: 800;
+        }
+
+        /* Tables */
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .clinical-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            text-align: center;
+        }
+
+        .clinical-table th,
+        .clinical-table td {
+            padding: 9px 10px;
+            border: 1px solid var(--border-soft);
+        }
+
+        .clinical-table th {
+            background: var(--bg-subtle);
+            color: var(--text-main);
+            font-weight: 800;
+        }
+
+        .text-right {
+            text-align: right !important;
+        }
+
+        .dot {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-left: 6px;
+            vertical-align: middle;
+        }
+
+        /* =========================================================
+           5. STEP 2: ASSESSMENT CONTROLS & 21 ITEMS
+           ========================================================= */
+        .progress-track {
+            width: 100%;
+            height: 10px;
+            background: var(--bg-subtle);
+            border-radius: 99px;
+            overflow: hidden;
+            margin: 10px 0 12px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--secondary);
+            border-radius: 99px;
+        }
+
+        .mode-switch {
+            display: inline-flex;
+            padding: 3px;
+            border-radius: 10px;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-soft);
+            gap: 4px;
+        }
+
+        .mode-tab {
+            padding: 7px 12px;
+            border-radius: 8px;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .mode-tab.active {
+            background: var(--primary);
+            color: #FFFFFF;
+        }
+
+        .index-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 6px;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border-soft);
+        }
+
+        .index-btn {
+            height: 36px;
+            border-radius: 8px;
+            border: 1px solid var(--border-soft);
+            background: #FFFFFF;
+            font-size: 12.5px;
+            font-weight: 800;
+            color: var(--text-body);
+        }
+
+        .index-btn.answered {
+            background: var(--secondary-light);
+            border-color: #99F6E4;
+            color: var(--secondary);
+        }
+
+        .index-btn.current {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #FFFFFF;
+        }
+
+        .item-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 14px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-soft);
+        }
+
+        .item-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .item-num-badge {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: var(--primary);
+            color: #FFFFFF;
+            font-size: 14px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .item-title {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .option-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .option-card {
+            width: 100%;
+            min-height: 48px;
+            text-align: right;
+            padding: 11px 14px;
+            border-radius: 10px;
+            border: 1.5px solid var(--border-soft);
+            background: #FFFFFF;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .option-card.selected {
+            border-color: var(--primary);
+            background: var(--primary-light);
+        }
+
+        .option-card.selected-danger {
+            border-color: var(--sev-vsev);
+            background: var(--sev-vsev-bg);
+        }
+
+        .score-circle {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: var(--bg-subtle);
+            color: var(--text-main);
+            font-size: 13px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .option-card.selected .score-circle {
+            background: var(--primary);
+            color: #FFFFFF;
+        }
+
+        .option-card.selected-danger .score-circle {
+            background: var(--sev-vsev);
+            color: #FFFFFF;
+        }
+
+        .option-text {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-main);
+            line-height: 1.5;
+        }
+
+        .alert-banner {
+            background: var(--sev-mod-bg);
+            border: 1px solid #FDE68A;
+            border-radius: 12px;
+            padding: 12px 14px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #92400E;
+        }
+
+        /* =========================================================
+           6. STEP 3: REPORT, COMPACT HTML/CSS CHARTS & SAFETY ALERT
+           ========================================================= */
+        .safety-alert {
+            background: var(--sev-vsev-bg);
+            border: 2px solid var(--sev-vsev);
+            border-radius: 12px;
+            padding: 16px;
+            color: #7F1D1D;
+        }
+
+        .safety-alert-title {
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--sev-vsev);
+            margin-bottom: 6px;
+        }
+
+        .safety-alert p {
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 1.65;
+        }
+
+        .report-header-box {
+            text-align: center;
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 12px;
+            margin-bottom: 16px;
+        }
+
+        .report-header-box h2 {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .report-header-box p {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-top: 2px;
+        }
+
+        .meta-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            background: var(--bg-page);
+            border: 1px solid var(--border-soft);
+            border-radius: 10px;
+            padding: 12px;
+            font-size: 12.5px;
+        }
+
+        .meta-item span {
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .meta-item strong {
+            color: var(--text-main);
+            font-weight: 800;
+        }
+
+        /* Compact Hero Gauge (115x115) + 4 KPIs */
+        .hero-summary {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .static-gauge {
+            width: 115px;
+            height: 115px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin: 0 auto;
+        }
+
+        .static-gauge-inner {
+            width: 84px;
+            height: 84px;
+            border-radius: 50%;
+            background: #FFFFFF;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .gauge-score {
+            font-size: 26px;
+            font-weight: 800;
+            line-height: 1.1;
+            color: var(--text-main);
+        }
+
+        .gauge-sub {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .kpi-grid {
+            flex: 1;
+            min-width: 240px;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .kpi-card {
+            background: var(--bg-page);
+            border: 1px solid var(--border-soft);
+            border-radius: 10px;
+            padding: 10px 12px;
+        }
+
+        .kpi-label {
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .kpi-val {
+            font-size: 17px;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-top: 2px;
+        }
+
+        /* 5-Tier Static Severity Ruler */
+        .ruler-wrap {
+            margin-top: 18px;
+            padding-top: 14px;
+            border-top: 1px solid var(--border-soft);
+        }
+
+        .ruler-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+        }
+
+        .ruler-tier {
+            border-radius: 8px;
+            padding: 8px 6px;
+            text-align: center;
+            border: 1.5px solid var(--border-soft);
+            background: #FFFFFF;
+            font-size: 11.5px;
+        }
+
+        .ruler-tier .tier-range {
+            font-weight: 800;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .ruler-tier .tier-name {
+            font-weight: 700;
+            display: block;
+            color: var(--text-muted);
+        }
+
+        .ruler-tier.active-tier {
+            border-width: 2px;
+        }
+
+        /* Chart 1: Compact Pure HTML/CSS 21-Symptom Grid (Zero Text Clipping) */
+        .sym21-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px 20px;
+        }
+
+        .sym21-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 5px 0;
+            border-bottom: 1px solid #F1F5F9;
+            font-size: 12.5px;
+        }
+
+        .sym21-label {
+            flex: 0 0 48%;
+            text-align: right;
+            font-weight: 700;
+            color: var(--text-main);
+            white-space: normal;
+            overflow: visible;
+            line-height: 1.35;
+        }
+
+        .sym21-track {
+            flex: 1;
+            height: 9px;
+            background: var(--bg-subtle);
+            border-radius: 5px;
+            overflow: hidden;
+            min-width: 50px;
+        }
+
+        .sym21-fill {
+            height: 100%;
+            border-radius: 5px;
+        }
+
+        .sym21-val {
+            min-width: 32px;
+            text-align: left;
+            font-weight: 800;
+            font-size: 12px;
+            direction: ltr;
+            flex-shrink: 0;
+        }
+
+        /* Chart 2: Compact Static Donut (110x110) + Frequency Table */
+        .donut-split {
+            display: grid;
+            grid-template-columns: 130px 1fr;
+            gap: 18px;
+            align-items: center;
+        }
+
+        .static-donut {
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+        }
+
+        .static-donut-hole {
+            width: 66px;
+            height: 66px;
+            border-radius: 50%;
+            background: #FFFFFF;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Chart 3: Compact 4 Descriptive Clusters (Pure HTML/CSS) */
+        .cluster-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .cluster-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 13px;
+            margin-bottom: 4px;
+        }
+
+        .cluster-track {
+            width: 100%;
+            height: 10px;
+            background: var(--bg-subtle);
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .cluster-fill {
+            height: 100%;
+            border-radius: 5px;
+        }
+
+        .cluster-disclaimer {
+            font-size: 12px;
+            color: var(--text-muted);
+            background: var(--bg-page);
+            border: 1px solid var(--border-soft);
+            border-radius: 8px;
+            padding: 8px 12px;
+        }
+
+        /* Top Symptoms (>= 2) */
+        .top-sym-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .top-sym-item {
+            background: var(--bg-page);
+            border: 1px solid var(--border-soft);
+            border-right: 4px solid var(--sev-mod);
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-size: 13px;
+        }
+
+        .top-sym-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-weight: 800;
+            margin-bottom: 3px;
+        }
+
+        /* Signature Block */
+        .sig-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            text-align: center;
+            font-size: 12.5px;
+            font-weight: 700;
+            margin-top: 20px;
+        }
+
+        .sig-line {
+            margin-top: 32px;
+            border-top: 1px solid var(--border-strong);
+            padding-top: 4px;
+            color: var(--text-muted);
+        }
+
+        /* Modal & Toast */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            background: rgba(15, 23, 42, 0.45);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-panel {
+            background: #FFFFFF;
+            border-radius: 14px;
+            width: 100%;
+            max-width: 440px;
+            max-height: 80vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid var(--border-soft);
+        }
+
+        .modal-head {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border-soft);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .modal-body {
+            padding: 14px 16px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .saved-card {
+            background: var(--bg-page);
+            border: 1px solid var(--border-soft);
+            border-radius: 10px;
+            padding: 12px;
+        }
+
+        .toast-box {
+            position: fixed;
+            bottom: 18px;
+            left: 18px;
+            z-index: 60;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .toast {
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #FFFFFF;
+            background: var(--text-main);
+        }
+
+        .app-footer {
+            text-align: center;
+            padding: 16px;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* =========================================================
+           7. RESPONSIVE MOBILE BREAKPOINTS
+           ========================================================= */
+        @media (max-width: 640px) {
+            .card {
+                padding: 16px 14px;
+            }
+            .intro-banner {
+                flex-direction: column;
+                text-align: center;
+            }
+            .form-grid,
+            .meta-grid,
+            .sym21-grid,
+            .donut-split {
+                grid-template-columns: 1fr;
+            }
+            .ruler-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .sig-grid {
+                grid-template-columns: 1fr;
+            }
+            .index-grid {
+                grid-template-columns: repeat(5, 1fr);
+            }
+        }
+
+        /* =========================================================
+           8. DEDICATED PROFESSIONAL A4 PRINT STYLES
+           ========================================================= */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 11mm;
+            }
+
+            html, body {
+                background: #FFFFFF !important;
+                color: #0F172A !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+                font-size: 10pt !important;
+                line-height: 1.45 !important;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            .print-only {
+                display: block !important;
+            }
+
+            .app-main {
+                max-width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+
+            .card {
+                border: 1px solid #CBD5E1 !important;
+                border-radius: 10px !important;
+                padding: 14px !important;
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+                margin-bottom: 10px !important;
+            }
+
+            .meta-grid {
+                grid-template-columns: repeat(3, 1fr) !important;
+            }
+
+            .ruler-grid {
+                grid-template-columns: repeat(5, 1fr) !important;
+            }
+
+            .sym21-grid {
+                grid-template-columns: repeat(2, 1fr) !important;
+                gap: 4px 16px !important;
+            }
+
+            .sym21-row {
+                font-size: 9pt !important;
+                padding: 3px 0 !important;
+            }
+
+            .donut-split {
+                grid-template-columns: 130px 1fr !important;
+            }
+
+            .sig-grid {
+                grid-template-columns: repeat(3, 1fr) !important;
+            }
+
+            .print-page-break {
+                break-before: page !important;
+                page-break-before: always !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- =========================================================
+         HEADER (Hidden on Print)
+         ========================================================= -->
+    <header class="app-header no-print">
+        <div class="header-inner">
+            <div class="brand-wrap">
+                <div class="brand-icon" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
+                        <rect x="9" y="3" width="6" height="4" rx="1"/>
+                        <path d="M9 14l2 2 4-4"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="brand-title">مقياس بيك للاكتئاب النفسي (BDI)</div>
+                    <div class="brand-sub" dir="ltr" style="text-align:right;">Beck Depression Inventory</div>
+                </div>
+            </div>
+
+            <button type="button" class="saved-trigger" onclick="openSavedModal()">
+                <span>الحالات المحفوظة</span>
+                <span id="saved-count-badge" class="saved-badge">0</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- =========================================================
+         3-STEP STATIC STEPPER (Hidden on Print)
+         ========================================================= -->
+    <nav class="stepper-bar no-print" aria-label="خطوات التطبيق">
+        <div class="stepper-inner">
+            <button type="button" id="stepper-1" class="step-btn active" onclick="goToStep(1)">
+                <span class="step-num">1</span>
+                <span>البيانات والتعليمات</span>
+            </button>
+            <button type="button" id="stepper-2" class="step-btn" onclick="goToStep(2)">
+                <span class="step-num">2</span>
+                <span>بنود المقياس (21)</span>
+            </button>
+            <button type="button" id="stepper-3" class="step-btn" onclick="goToStep(3)">
+                <span class="step-num">3</span>
+                <span>التقرير والطباعة</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- =========================================================
+         MAIN CONTENT
+         ========================================================= -->
+    <main class="app-main">
+
+        <!-- =====================================================
+             STEP 1: البيانات والتعليمات ومعايير التصنيف
+             ===================================================== -->
+        <section id="step-1" class="stack-lg no-print">
+            <div class="card">
+                <!-- Static Small Clinical SVG Banner -->
+                <div class="intro-banner">
+                    <svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;" aria-hidden="true">
+                        <rect x="4" y="4" width="56" height="56" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+                        <rect x="16" y="14" width="32" height="36" rx="4" fill="#EDF4FA" stroke="#1E4E79" stroke-width="2"/>
+                        <line x1="22" y1="24" x2="42" y2="24" stroke="#1E4E79" stroke-width="2" stroke-linecap="round"/>
+                        <line x1="22" y1="31" x2="38" y2="31" stroke="#0F766E" stroke-width="2" stroke-linecap="round"/>
+                        <line x1="22" y1="38" x2="34" y2="38" stroke="#64748B" stroke-width="2" stroke-linecap="round"/>
+                        <circle cx="44" cy="44" r="10" fill="#0F766E"/>
+                        <path d="M40 44L43 47L48.5 41.5" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <div class="intro-banner-text">
+                        <h2>مقياس بيك للاكتئاب النفسي (BDI)</h2>
+                        <p>أداة تقييم إكلينيكية وإحصائية مقنّنة لقياس شدة أعراض الاكتئاب النفسي عبر 21 بنداً، مع تقرير شامل جاهز للطباعة بحجم A4.</p>
+                    </div>
+                </div>
+
+                <!-- Exact Instructions -->
+                <div class="instructions-box">
+                    مقياس بيك هو عبارة عن واحد وعشرين سؤالاً حول الأعراض المعروفة لمرض الاكتئاب، اختر العبارة التي تعبر بدقة عن حالتك، وكل رقم أمام العبارة يعبر عن الدرجة (مثلاً: صفر يأخذ 0، وواحد درجته 1 وهكذا).
+                </div>
+
+                <!-- Optional Case Info Form -->
+                <div class="section-title">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    <span>بيانات الحالة (اختيارية)</span>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="case-name">الاسم / الرمز</label>
+                        <input type="text" id="case-name" class="form-control" placeholder="مثال: حالة رقم 104">
+                    </div>
+                    <div class="form-group">
+                        <label for="case-age">العمر</label>
+                        <input type="text" id="case-age" class="form-control" placeholder="مثال: 28 سنة">
+                    </div>
+                    <div class="form-group">
+                        <label>الجنس</label>
+                        <div class="gender-grid">
+                            <button type="button" id="gender-male" class="gender-btn" onclick="setGender('ذكر')">ذكر</button>
+                            <button type="button" id="gender-female" class="gender-btn" onclick="setGender('أنثى')">أنثى</button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="case-date">تاريخ التطبيق</label>
+                        <input type="date" id="case-date" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="case-examiner">اسم الفاحص / الأخصائي</label>
+                        <input type="text" id="case-examiner" class="form-control" placeholder="يُترك فارغاً إن رغبت">
+                    </div>
+                    <div class="form-group">
+                        <label for="case-file">رقم الملف</label>
+                        <input type="text" id="case-file" class="form-control" placeholder="مثال: BDI-2026-01">
+                    </div>
+                </div>
+
+                <!-- Official Criteria Table -->
+                <div class="section-title">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+                    <span>معايير المقياس الرسمية</span>
+                </div>
+                <div class="table-wrap" style="margin-bottom: 20px;">
+                    <table class="clinical-table">
+                        <thead>
+                            <tr>
+                                <th>الدرجة الكلية</th>
+                                <th>التصنيف الرسمي</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>0 – 9</strong></td><td><span class="dot" style="background:var(--sev-none);"></span>لا يوجد اكتئاب</td></tr>
+                            <tr><td><strong>10 – 15</strong></td><td><span class="dot" style="background:var(--sev-mild);"></span>اكتئاب بسيط</td></tr>
+                            <tr><td><strong>16 – 23</strong></td><td><span class="dot" style="background:var(--sev-mod);"></span>اكتئاب متوسط</td></tr>
+                            <tr><td><strong>24 – 36</strong></td><td><span class="dot" style="background:var(--sev-sev);"></span>اكتئاب شديد</td></tr>
+                            <tr><td><strong>37 فأكثر</strong></td><td><span class="dot" style="background:var(--sev-vsev);"></span>اكتئاب شديد جداً</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="actions-row">
+                    <div class="actions-group">
+                        <button type="button" class="btn btn-soft" onclick="fillDemoCase()">تعبئة تجريبية سريعة</button>
+                        <button type="button" class="btn btn-outline" onclick="openSavedModal()">الحالات المحفوظة</button>
+                    </div>
+                    <button type="button" class="btn btn-primary" onclick="goToStep(2)">بدء المقياس ←</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================
+             STEP 2: تطبيق البنود الـ 21 الكاملة
+             ===================================================== -->
+        <section id="step-2" class="hidden stack-md no-print">
+
+            <!-- Progress & View Mode Card -->
+            <div class="card">
+                <div class="actions-row">
+                    <div style="font-size:13.5px; font-weight:800; color:var(--text-main);">
+                        <span id="q-counter-label">البند 1 من 21</span>
+                        <span style="color:#CBD5E1; margin:0 6px;">|</span>
+                        <span>المُجاب: <strong id="answered-count-label" style="color:var(--secondary);">0</strong> / 21</span>
+                        <span style="color:#CBD5E1; margin:0 6px;">|</span>
+                        <span>المجموع اللحظي: <strong id="live-total-label" style="color:var(--primary);">0</strong> / 73</span>
+                    </div>
+
+                    <div class="mode-switch">
+                        <button type="button" id="view-btn-focus" class="mode-tab active" onclick="setViewMode('focus')">بند ببند</button>
+                        <button type="button" id="view-btn-list" class="mode-tab" onclick="setViewMode('list')">القائمة الكاملة</button>
+                    </div>
+                </div>
+
+                <div class="progress-track">
+                    <div id="q-progress-fill" class="progress-fill" style="width:0%;"></div>
+                </div>
+
+                <!-- Quick Index Grid (1–21) -->
+                <div id="quick-index-grid" class="index-grid"></div>
+            </div>
+
+            <!-- Dynamic Questions Area -->
+            <div id="questions-area" class="stack-md"></div>
+
+            <!-- Missing Items Banner -->
+            <div id="missing-banner" class="alert-banner hidden">
+                <span id="missing-banner-text"></span>
+                <button type="button" class="btn btn-primary" style="min-height:36px; padding:6px 12px; font-size:12.5px;" onclick="jumpToFirstMissing()">الانتقال لأول بند ناقص</button>
+            </div>
+
+            <!-- Bottom Navigation -->
+            <div class="card" style="padding:12px 16px;">
+                <div class="actions-row">
+                    <button type="button" id="btn-prev-q" class="btn btn-outline" onclick="prevQuestion()">السابق</button>
+                    <button type="button" id="btn-next-q" class="btn btn-primary" onclick="nextQuestion()">التالي</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================
+             STEP 3: التقرير الإكلينيكي والإحصائي الشامل + الطباعة A4
+             ===================================================== -->
+        <section id="step-3" class="hidden stack-lg">
+
+            <!-- Toolbar (Hidden on Print) -->
+            <div class="card no-print" style="padding:14px 16px;">
+                <div class="actions-row" style="margin-bottom:10px;">
+                    <div class="actions-group">
+                        <button type="button" class="btn btn-primary" onclick="printReport()">طباعة التقرير / حفظ PDF</button>
+                        <button type="button" class="btn btn-secondary" onclick="saveCurrentCase()">حفظ الحالة</button>
+                    </div>
+                    <div class="actions-group">
+                        <button type="button" class="btn btn-outline" onclick="goToStep(2)">تعديل الإجابات</button>
+                        <button type="button" class="btn btn-danger-outline" onclick="startNewCase()">تقييم جديد</button>
+                    </div>
+                </div>
+                <label style="display:inline-flex; align-items:center; gap:8px; font-size:13px; font-weight:700; color:var(--text-body); cursor:pointer;">
+                    <input type="checkbox" id="toggle-appendix-cb" checked onchange="toggleAppendixPrint(this.checked)" style="width:16px; height:16px; accent-color:var(--primary);">
+                    <span>تضمين ملحق جدول استجابات البنود الـ 21 في التقرير والطباعة</span>
+                </label>
+            </div>
+
+            <!-- 1. Conditional Safety Alert (Item 9 >= 1) -->
+            <div id="safety-alert-box" class="safety-alert hidden">
+                <div class="safety-alert-title">تنبيه أمان إكلينيكي عاجل — البند (9): وجود أفكار انتحارية</div>
+                <p id="safety-alert-text"></p>
+            </div>
+
+            <!-- 2. Official Report Header + Case Info + Summary Gauge & KPIs -->
+            <div class="card">
+                <div class="report-header-box">
+                    <h2>التقرير الإكلينيكي والإحصائي — مقياس بيك للاكتئاب النفسي (BDI)</h2>
+                    <p dir="ltr">Beck Depression Inventory — Clinical &amp; Statistical Report</p>
+                </div>
+
+                <div id="report-meta-grid" class="meta-grid" style="margin-bottom:18px;"></div>
+
+                <div class="hero-summary">
+                    <!-- Compact Static Gauge (115x115 CSS conic-gradient) -->
+                    <div id="rep-gauge" class="static-gauge">
+                        <div class="static-gauge-inner">
+                            <div id="rep-total-num" class="gauge-score">0</div>
+                            <div class="gauge-sub">من 73</div>
+                        </div>
+                    </div>
+
+                    <!-- 4 KPI Cards -->
+                    <div class="kpi-grid">
+                        <div class="kpi-card">
+                            <div class="kpi-label">الدرجة الكلية</div>
+                            <div id="kpi-total" class="kpi-val">0 / 73</div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-label">النسبة المئوية</div>
+                            <div id="kpi-pct" class="kpi-val">0%</div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-label">التصنيف الرسمي</div>
+                            <div id="kpi-class" class="kpi-val">--</div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-label">الأعراض النشطة (≥ 2)</div>
+                            <div id="kpi-active" class="kpi-val">0 / 21</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 5-Tier Static Severity Ruler -->
+                <div class="ruler-wrap">
+                    <div style="font-size:12.5px; font-weight:800; color:var(--text-body); margin-bottom:8px;">مسطرة الشدة الرسمية للمقياس:</div>
+                    <div id="severity-ruler" class="ruler-grid"></div>
+                </div>
+            </div>
+
+            <!-- 3. Chart 1: Compact 21-Symptom Severity Grid (Pure HTML/CSS, Zero Clipping) -->
+            <div class="card">
+                <div class="section-title">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 3v18h18"/><rect x="7" y="10" width="3" height="7"/><rect x="12" y="6" width="3" height="11"/><rect x="17" y="13" width="3" height="4"/></svg>
+                    <span>توزيع شدة الأعراض الـ 21</span>
+                </div>
+                <p class="sub-note">عرض كامل لجميع الأعراض الـ 21 مع درجة كل بند مقارنة بالحد الأقصى له.</p>
+                <div id="chart-21-items" class="sym21-grid"></div>
+            </div>
+
+            <!-- 4. Chart 2: Compact Static Donut (110x110) + Frequency Table -->
+            <div class="card">
+                <div class="section-title">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6 3"/></svg>
+                    <span>توزيع الدرجات الإحصائي (التكرارات والنسب)</span>
+                </div>
+                <div class="donut-split">
+                    <div id="chart-donut-wrap"></div>
+                    <div class="table-wrap">
+                        <table class="clinical-table">
+                            <thead>
+                                <tr>
+                                    <th class="text-right">فئة الدرجة</th>
+                                    <th>عدد البنود</th>
+                                    <th>النسبة</th>
+                                </tr>
+                            </thead>
+                            <tbody id="freq-table-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5. Chart 3: Descriptive Analysis of 4 Symptom Clusters (Pure HTML/CSS) -->
+            <div class="card">
+                <div class="section-title">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+                    <span>التحليل الوصفي لمجموعات الأعراض</span>
+                </div>
+                <div id="chart-clusters-wrap" class="cluster-list"></div>
+                <div class="cluster-disclaimer">
+                    <strong>توضيح منهجي:</strong> هذه المجموعات الأربع هي تقسيمات وصفية لتسهيل القراءة الإكلينيكية لمجالات الأعراض فقط، وليست مقاييس فرعية ذات درجات قطع مستقلة.
+                </div>
+            </div>
+
+            <!-- 6. Top Symptoms (>= 2) -->
+            <div class="card">
+                <div class="section-title">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                    <span>أبرز الأعراض الأعلى شدة (الدرجة ≥ 2)</span>
+                </div>
+                <div id="top-symptoms-list" class="top-sym-list"></div>
+            </div>
+
+            <!-- 7. Editable Auto Clinical Notes & Recommendations -->
+            <div class="card">
+                <div class="actions-row" style="margin-bottom:10px;">
+                    <div class="section-title" style="margin-bottom:0;">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                        <span>الملاحظات والتوصيات الإكلينيكية</span>
+                    </div>
+                    <button type="button" class="btn btn-soft no-print" style="min-height:36px; padding:6px 12px; font-size:12px;" onclick="regenerateNotes()">إعادة التوليد التلقائي</button>
+                </div>
+
+                <textarea id="clinical-notes-input" rows="10" class="form-control no-print" oninput="syncPrintNotes()"></textarea>
+                <div id="clinical-notes-print" class="print-only" style="white-space:pre-wrap; font-size:10pt; line-height:1.65; color:#0F172A;"></div>
+            </div>
+
+            <!-- 8. Optional Appendix: All 21 Responses -->
+            <div id="appendix-21-card" class="card print-page-break">
+                <div class="section-title">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+                    <span>ملحق استجابات البنود الـ 21 الكامل</span>
+                </div>
+                <div class="table-wrap">
+                    <table class="clinical-table" style="font-size:12px;">
+                        <thead>
+                            <tr>
+                                <th style="width:40px;">م</th>
+                                <th class="text-right" style="width:170px;">العَرَض</th>
+                                <th class="text-right">العبارة المختارة</th>
+                                <th style="width:65px;">الدرجة</th>
+                            </tr>
+                        </thead>
+                        <tbody id="appendix-21-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 9. Blank Signature & Approval Section -->
+            <div class="card">
+                <div style="font-size:13.5px; font-weight:800; color:var(--text-main);">اعتماد وتوقيع الأخصائي / الفاحص</div>
+                <div class="sig-grid">
+                    <div>
+                        <div>اسم الفاحص / الأخصائي</div>
+                        <div class="sig-line"></div>
+                    </div>
+                    <div>
+                        <div>التوقيع والختم</div>
+                        <div class="sig-line"></div>
+                    </div>
+                    <div>
+                        <div>التاريخ</div>
+                        <div class="sig-line"></div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <footer class="app-footer no-print">
+        مقياس بيك للاكتئاب النفسي (BDI)
+    </footer>
+
+    <!-- =========================================================
+         SAVED CASES MODAL (localStorage)
+         ========================================================= -->
+    <div id="saved-modal" class="modal-backdrop hidden no-print" onclick="closeSavedModal()">
+        <div class="modal-panel" onclick="event.stopPropagation()">
+            <div class="modal-head">
+                <strong style="font-size:15px;">الحالات المحفوظة محلياً</strong>
+                <button type="button" class="btn btn-soft" style="min-height:34px; padding:4px 10px;" onclick="closeSavedModal()">✕</button>
+            </div>
+            <div id="saved-cases-list" class="modal-body"></div>
+        </div>
+    </div>
+
+    <!-- Static Toast Container -->
+    <div id="toast-box" class="toast-box no-print"></div>
+
+    <!-- =========================================================
+         VANILLA JAVASCRIPT (ZERO EXTERNAL LIBRARIES)
+         ========================================================= -->
+    <script>
+        /* ---------------------------------------------------------
+           1. EXACT 21 BDI ITEMS (VERBATIM, MAX TOTAL = 73)
+           --------------------------------------------------------- */
+        const BDI_ITEMS = [
+            {
+                id: 1, title: 'الحزن', cat: 'affective',
+                options: [
+                    { val: 0, text: 'لا أشعر بالحزن' },
+                    { val: 1, text: 'أشعر بالحزن والكآبة.' },
+                    { val: 2, text: 'الحزن والانقباض يسيطران علي طوال الوقت، وأعجز عن الفكاك منهما.' },
+                    { val: 3, text: 'أشعر بالحزن أو التعاسة لدرجة مؤلمة.' },
+                    { val: 4, text: 'أشعر بالحزن والتعاسة لدرجة لا تحتمل.' }
+                ]
+            },
+            {
+                id: 2, title: 'التشاؤم من المستقبل', cat: 'affective',
+                options: [
+                    { val: 0, text: 'لا أشعر بالقلق أو التشاؤم من المستقبل.' },
+                    { val: 1, text: 'أشعر بالتشاؤم من المستقبل.' },
+                    { val: 2, text: 'لا يوجد ما أتطلع إليه في المستقبل.' },
+                    { val: 3, text: 'لا أستطيع أبداً أن أتخلص من متاعبي.' },
+                    { val: 4, text: 'أشعر باليأس من المستقبل، وأن الأمور لن تتحسن.' }
+                ]
+            },
+            {
+                id: 3, title: 'الإحساس بالفشل', cat: 'cognitive',
+                options: [
+                    { val: 0, text: 'لا أشعر بأني فاشل.' },
+                    { val: 1, text: 'أشعر أن نصيبي من الفشل أكثر من العاديين.' },
+                    { val: 2, text: 'أشعر أني لم أحقق شيئاً له معنى أو أهمية.' },
+                    { val: 3, text: 'عندما أنظر إلى حياتي في السابق أجدها مليئة بالفشل.' },
+                    { val: 4, text: 'أشعر أني شخص فاشل تماماً (أباً أو زوجاً).' }
+                ]
+            },
+            {
+                id: 4, title: 'السخط وعدم الرضا', cat: 'affective',
+                options: [
+                    { val: 0, text: 'لست ساخطاً.' },
+                    { val: 1, text: 'أشعر بالملل أغلب الوقت.' },
+                    { val: 2, text: 'لا أستمتع بالأشياء كما كنت من قبل.' },
+                    { val: 3, text: 'لم أعد أجد شيئاً يحقق لي المتعة (أو الرضا).' },
+                    { val: 4, text: 'إنني غير راضٍ وأشعر بالملل من أي شيء.' }
+                ]
+            },
+            {
+                id: 5, title: 'الإحساس بالندم أو الذنب', cat: 'cognitive',
+                options: [
+                    { val: 0, text: 'لا يصيبني إحساس خاص بالندم أو الذنب على شيء.' },
+                    { val: 1, text: 'أشعر بأنني سيء أو تافه أغلب الوقت.' },
+                    { val: 2, text: 'يصيبني إحساس شديد بالندم والذنب.' },
+                    { val: 3, text: 'أشعر بأنني سيء وتافه أغلب الأوقات تقريباً.' },
+                    { val: 4, text: 'أشعر بأنني سيء وتافه للغاية.' }
+                ]
+            },
+            {
+                id: 6, title: 'توقع العقاب', cat: 'cognitive',
+                options: [
+                    { val: 0, text: 'لا أشعر بأن هناك عقاباً يحل بي.' },
+                    { val: 1, text: 'أشعر بأن شيئاً سيئاً سيحدث أو سيحل بي.' },
+                    { val: 2, text: 'أشعر بأن عقاباً يقع علي بالفعل.' },
+                    { val: 3, text: 'أستحق أن أعاقب.' },
+                    { val: 4, text: 'أشعر برغبة في العقاب.' }
+                ]
+            },
+            {
+                id: 7, title: 'كراهية النفس', cat: 'cognitive',
+                options: [
+                    { val: 0, text: 'لا أشعر بخيبة الأمل في نفسي.' },
+                    { val: 1, text: 'يخيب أملي في نفسي.' },
+                    { val: 2, text: 'لا أحب نفسي.' },
+                    { val: 3, text: 'أشمئز من نفسي.' },
+                    { val: 4, text: 'أكره نفسي.' }
+                ]
+            },
+            {
+                id: 8, title: 'إدانة الذات', cat: 'cognitive',
+                options: [
+                    { val: 0, text: 'لا أشعر بأني أسوأ من أي شخص آخر.' },
+                    { val: 1, text: 'أنتقد نفسي بسبب نقاط ضعفي أو أخطائي.' },
+                    { val: 2, text: 'ألوم نفسي لما أرتكب من أخطاء.' },
+                    { val: 3, text: 'ألوم نفسي على كل ما يحدث.' }
+                ]
+            },
+            {
+                id: 9, title: 'وجود أفكار انتحارية', cat: 'cognitive',
+                options: [
+                    { val: 0, text: 'لا تنتابني أي أفكار للتخلص من نفسي.' },
+                    { val: 1, text: 'تراودني أفكار للتخلص من حياتي ولكن لا أنفذها.' },
+                    { val: 2, text: 'أفضل لي أن أموت.' },
+                    { val: 3, text: 'أفضل لعائلتي أن أموت.' },
+                    { val: 4, text: 'لدي خطط أكيدة للانتحار.' },
+                    { val: 5, text: 'سأقتل نفسي في أي فرصة متاحة.' }
+                ]
+            },
+            {
+                id: 10, title: 'البكاء', cat: 'affective',
+                options: [
+                    { val: 0, text: 'لا أبكي أكثر من المعتاد.' },
+                    { val: 1, text: 'أبكي أكثر من المعتاد.' },
+                    { val: 2, text: 'أبكي هذه الأيام طوال الوقت ولا أستطيع أن أتوقف عن ذلك.' },
+                    { val: 3, text: 'كنت قادراً على البكاء ولكنني أعجز الآن عن البكاء حتى لو أردت ذلك.' }
+                ]
+            },
+            {
+                id: 11, title: 'الاستثارة وعدم الاستقرار النفسي', cat: 'affective',
+                options: [
+                    { val: 0, text: 'لست منزعجاً هذه الأيام عن أي وقت مضى.' },
+                    { val: 1, text: 'أنزعج هذه الأيام بسهولة.' },
+                    { val: 2, text: 'أشعر بالانزعاج والاستثارة دوماً.' },
+                    { val: 3, text: 'لا تثيرني ولا تغضبني الآن حتى الأشياء التي كانت تسبب ذلك سابقاً.' }
+                ]
+            },
+            {
+                id: 12, title: 'الانسحاب الاجتماعي', cat: 'behavioral',
+                options: [
+                    { val: 0, text: 'لم أفقد اهتمامي بالناس.' },
+                    { val: 1, text: 'أنا الآن أقل اهتماماً بالآخرين عن السابق.' },
+                    { val: 2, text: 'فقدت معظم اهتمامي وإحساسي بوجود الآخرين.' },
+                    { val: 3, text: 'فقدت تماماً اهتمامي بالآخرين.' }
+                ]
+            },
+            {
+                id: 13, title: 'التردد وعدم الحسم', cat: 'behavioral',
+                options: [
+                    { val: 0, text: 'قدرتي على اتخاذ القرارات بنفس الكفاءة التي كانت عليها من قبل.' },
+                    { val: 1, text: 'أؤجل اتخاذ القرارات أكثر من قبل.' },
+                    { val: 2, text: 'أعاني من صعوبة واضحة في اتخاذ القرارات.' },
+                    { val: 3, text: 'أعجز تماماً عن اتخاذ أي قرار بالمرة.' }
+                ]
+            },
+            {
+                id: 14, title: 'تغير صورة الجسم والشكل', cat: 'cognitive',
+                options: [
+                    { val: 0, text: 'لا أشعر بأن شكلي أسوأ من قبل.' },
+                    { val: 1, text: 'أشعر بالقلق من أني أبدو أكبر سناً وأقل جاذبية.' },
+                    { val: 2, text: 'أشعر بوجود تغيرات دائمة في شكلي تجعلني أبدو منفراً (منفرة) وأقل جاذبية.' },
+                    { val: 3, text: 'أشعر بأن شكلي قبيح (قبيحة) ومنفر (منفرة).' }
+                ]
+            },
+            {
+                id: 15, title: 'هبوط مستوى الكفاءة والعمل', cat: 'behavioral',
+                options: [
+                    { val: 0, text: 'أعمل بنفس الكفاءة كما كنت من قبل.' },
+                    { val: 1, text: 'أحتاج إلى مجهود خاص لكي أبدأ شيئاً.' },
+                    { val: 2, text: 'لا أعمل بنفس الكفاءة التي كنت أعمل بها من قبل.' },
+                    { val: 3, text: 'أدفع نفسي بمشقة لكي أعمل أي شيء.' },
+                    { val: 4, text: 'أعجز عن أداء أي عمل على الإطلاق.' }
+                ]
+            },
+            {
+                id: 16, title: 'اضطرابات النوم', cat: 'somatic',
+                options: [
+                    { val: 0, text: 'أنام جيداً كما تعودت.' },
+                    { val: 1, text: 'أستيقظ مرهقاً في الصباح أكثر من قبل.' },
+                    { val: 2, text: 'أستيقظ من 2-3 ساعات أبكر من ذي قبل، وأعجز عن استئناف نومي.' },
+                    { val: 3, text: 'أستيقظ مبكراً جداً ولا أنام بعدها حتى إن أردت.' }
+                ]
+            },
+            {
+                id: 17, title: 'التعب والقابلية للإرهاق', cat: 'somatic',
+                options: [
+                    { val: 0, text: 'لا أتعب بسرعة أكثر من المعتاد.' },
+                    { val: 1, text: 'أشعر بالتعب والإرهاق أسرع من ذي قبل.' },
+                    { val: 2, text: 'أشعر بالتعب حتى لو لم أعمل شيئاً.' },
+                    { val: 3, text: 'أشعر بالتعب الشديد لدرجة العجز عن عمل أي شيء.' }
+                ]
+            },
+            {
+                id: 18, title: 'فقدان الشهية', cat: 'somatic',
+                options: [
+                    { val: 0, text: 'شهيتي للطعام ليست أسوأ من قبل.' },
+                    { val: 1, text: 'شهيتي ليست جيدة كالسابق.' },
+                    { val: 2, text: 'شهيتي أسوأ بكثير من السابق.' },
+                    { val: 3, text: 'لا أشعر برغبة في الأكل بالمرة.' }
+                ]
+            },
+            {
+                id: 19, title: 'تناقص الوزن', cat: 'somatic',
+                options: [
+                    { val: 0, text: 'وزني تقريباً ثابت.' },
+                    { val: 1, text: 'فقدت أكثر من 3 كغ من وزني.' },
+                    { val: 2, text: 'فقدت أكثر من 6 كغ من وزني.' },
+                    { val: 3, text: 'فقدت أكثر من 10 كغ من وزني.' }
+                ]
+            },
+            {
+                id: 20, title: 'تأثر الطاقة الجنسية', cat: 'somatic',
+                options: [
+                    { val: 0, text: 'لم ألاحظ أي تغيرات حديثة في رغبتي الجنسية.' },
+                    { val: 1, text: 'أصبحت أقل اهتماماً بالجنس من قبل.' },
+                    { val: 2, text: 'قلت رغبتي الجنسية بشكل ملحوظ.' },
+                    { val: 3, text: 'فقدت تماماً رغبتي الجنسية.' }
+                ]
+            },
+            {
+                id: 21, title: 'الانشغال على الصحة', cat: 'somatic',
+                options: [
+                    { val: 0, text: 'لست مشغولاً على صحتي أكثر من السابق.' },
+                    { val: 1, text: 'أصبحت مشغولاً على صحتي بسبب الأوجاع والأمراض، أو اضطرابات المعدة والإمساك.' },
+                    { val: 2, text: 'أنشغل بالتغيرات الصحية التي تحدث لي لدرجة أني لا أستطيع أن أفكر في أي شيء آخر.' },
+                    { val: 3, text: 'أصبحت مشغولاً تماماً بأموري الصحية.' }
+                ]
+            }
+        ];
+
+        const MAX_TOTAL = 73;
+
+        const SEVERITY_TIERS = [
+            { id: 'none', min: 0, max: 9, range: '0 – 9', label: 'لا يوجد اكتئاب', color: '#10B981', bg: '#ECFDF5' },
+            { id: 'mild', min: 10, max: 15, range: '10 – 15', label: 'اكتئاب بسيط', color: '#0284C7', bg: '#F0F9FF' },
+            { id: 'mod', min: 16, max: 23, range: '16 – 23', label: 'اكتئاب متوسط', color: '#D97706', bg: '#FFFBEB' },
+            { id: 'sev', min: 24, max: 36, range: '24 – 36', label: 'اكتئاب شديد', color: '#EA580C', bg: '#FFF7ED' },
+            { id: 'vsev', min: 37, max: 73, range: '37 فأكثر', label: 'اكتئاب شديد جداً', color: '#DC2626', bg: '#FEF2F2' }
+        ];
+
+        const CLUSTERS = [
+            { key: 'affective', name: 'الأعراض الوجدانية والمزاجية', color: '#1E4E79' },
+            { key: 'cognitive', name: 'الأعراض المعرفية وتقدير الذات', color: '#4F46E5' },
+            { key: 'behavioral', name: 'الأعراض السلوكية والأدائية', color: '#0F766E' },
+            { key: 'somatic', name: 'الأعراض الجسدية والوظيفية', color: '#D97706' }
+        ];
+
+        /* ---------------------------------------------------------
+           2. APPLICATION STATE & INIT
+           --------------------------------------------------------- */
+        const STORAGE_KEY = 'bdi_clinical_cases_static_v1';
+        const state = {
+            step: 1,
+            viewMode: 'focus', // 'focus' | 'list'
+            currentIndex: 0,   // 0..20
+            gender: '',
+            scores: {},        // { 1: 0..4, ..., 21: 0..3 }
+            manualNotes: false
+        };
+
+        window.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('case-date').value = new Date().toISOString().split('T')[0];
+            updateSavedCount();
+            goToStep(1);
+        });
+
+        function showToast(msg, bg = '#0F172A') {
+            const box = document.getElementById('toast-box');
+            const el = document.createElement('div');
+            el.className = 'toast';
+            el.style.background = bg;
+            el.textContent = msg;
+            box.appendChild(el);
+            setTimeout(() => el.remove(), 2400);
+        }
+
+        function setGender(g) {
+            state.gender = g;
+            document.getElementById('gender-male').className = g === 'ذكر' ? 'gender-btn selected' : 'gender-btn';
+            document.getElementById('gender-female').className = g === 'أنثى' ? 'gender-btn selected' : 'gender-btn';
+        }
+
+        function getScoreColor(val) {
+            if (val === 0) return '#10B981';
+            if (val === 1) return '#0284C7';
+            if (val === 2) return '#D97706';
+            if (val === 3) return '#EA580C';
+            return '#DC2626';
+        }
+
+        /* ---------------------------------------------------------
+           3. STEPPER & NAVIGATION
+           --------------------------------------------------------- */
+        function goToStep(stepNum) {
+            if (stepNum === 3) {
+                const missing = getMissingItems();
+                if (missing.length > 0) {
+                    goToStep(2);
+                    showMissingBanner(missing);
+                    return;
+                }
+            }
+
+            state.step = stepNum;
+            [1, 2, 3].forEach(n => {
+                document.getElementById(`step-${n}`).classList.toggle('hidden', n !== stepNum);
+                document.getElementById(`stepper-${n}`).classList.toggle('active', n === stepNum);
+            });
+
+            if (stepNum === 2) renderStep2();
+            if (stepNum === 3) renderReport();
+            window.scrollTo(0, 0);
+        }
+
+        function getMissingItems() {
+            return BDI_ITEMS.filter(item => state.scores[item.id] === undefined);
+        }
+
+        function showMissingBanner(missing) {
+            const b = document.getElementById('missing-banner');
+            document.getElementById('missing-banner-text').textContent =
+                `يرجى الإجابة على جميع البنود الـ 21 قبل عرض التقرير (متبقي ${missing.length} بند، أولها البند رقم ${missing[0].id}: ${missing[0].title}).`;
+            b.classList.remove('hidden');
+        }
+
+        function jumpToFirstMissing() {
+            const missing = getMissingItems();
+            if (!missing.length) return;
+            state.currentIndex = missing[0].id - 1;
+            document.getElementById('missing-banner').classList.add('hidden');
+            renderStep2();
+            if (state.viewMode === 'list') {
+                const el = document.getElementById(`list-item-${missing[0].id}`);
+                if (el) el.scrollIntoView();
+            }
+        }
+
+        /* ---------------------------------------------------------
+           4. STEP 2: RENDER 21 ITEMS (FOCUS & FULL LIST MODES)
+           --------------------------------------------------------- */
+        function setViewMode(vm) {
+            state.viewMode = vm;
+            document.getElementById('view-btn-focus').classList.toggle('active', vm === 'focus');
+            document.getElementById('view-btn-list').classList.toggle('active', vm === 'list');
+            renderStep2();
+        }
+
+        function jumpToItem(idx) {
+            state.currentIndex = idx;
+            renderStep2();
+            if (state.viewMode === 'list') {
+                const el = document.getElementById(`list-item-${idx + 1}`);
+                if (el) el.scrollIntoView();
+            }
+        }
+
+        function renderStep2() {
+            const answeredCount = Object.keys(state.scores).length;
+            const liveTotal = Object.values(state.scores).reduce((a, b) => a + Number(b || 0), 0);
+
+            document.getElementById('answered-count-label').textContent = answeredCount;
+            document.getElementById('live-total-label').textContent = liveTotal;
+            document.getElementById('q-progress-fill').style.width = `${(answeredCount / 21) * 100}%`;
+
+            if (answeredCount === 21) {
+                document.getElementById('missing-banner').classList.add('hidden');
+            }
+
+            // Quick Index 1–21
+            document.getElementById('quick-index-grid').innerHTML = BDI_ITEMS.map((it, idx) => {
+                const isAns = state.scores[it.id] !== undefined;
+                const isCur = state.viewMode === 'focus' && idx === state.currentIndex;
+                const cls = isCur ? 'index-btn current' : isAns ? 'index-btn answered' : 'index-btn';
+                return `<button type="button" class="${cls}" onclick="jumpToItem(${idx})">${it.id}</button>`;
+            }).join('');
+
+            const area = document.getElementById('questions-area');
+
+            if (state.viewMode === 'focus') {
+                const item = BDI_ITEMS[state.currentIndex];
+                document.getElementById('q-counter-label').textContent = `البند ${item.id} من 21`;
+                area.innerHTML = buildItemCardHTML(item, false);
+                document.getElementById('btn-prev-q').disabled = state.currentIndex === 0;
+                document.getElementById('btn-next-q').textContent = (state.currentIndex === 20 || answeredCount === 21)
+                    ? 'عرض التقرير النهائي'
+                    : 'التالي ←';
+            } else {
+                document.getElementById('q-counter-label').textContent = 'القائمة الكاملة (21 بنداً)';
+                area.innerHTML = BDI_ITEMS.map(item => buildItemCardHTML(item, true)).join('');
+                document.getElementById('btn-prev-q').disabled = true;
+                document.getElementById('btn-next-q').textContent = 'عرض التقرير النهائي';
+            }
+        }
+
+        function buildItemCardHTML(item, isList) {
+            const selected = state.scores[item.id];
+            const maxVal = item.options[item.options.length - 1].val;
+            return `
+                <div id="${isList ? 'list-item-' + item.id : 'focus-item-' + item.id}" class="card">
+                    <div class="item-header">
+                        <div class="item-title-wrap">
+                            <span class="item-num-badge">${item.id}</span>
+                            <h3 class="item-title">${item.title}</h3>
+                        </div>
+                        <span style="font-size:12px; font-weight:700; color:var(--text-muted);">المدى: 0 – ${maxVal}</span>
+                    </div>
+                    <div class="option-list">
+                        ${item.options.map(opt => {
+                            const isSel = selected === opt.val;
+                            const isDanger = isSel && item.id === 9 && opt.val >= 1;
+                            const cardCls = isDanger ? 'option-card selected-danger' : isSel ? 'option-card selected' : 'option-card';
+                            return `
+                                <button type="button" class="${cardCls}" onclick="selectScore(${item.id}, ${opt.val})">
+                                    <span class="score-circle">${opt.val}</span>
+                                    <span class="option-text">${opt.text}</span>
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function selectScore(itemId, val) {
+            state.scores[itemId] = val;
+            state.manualNotes = false;
+            if (state.viewMode === 'focus' && state.currentIndex < 20) {
+                state.currentIndex++;
+            }
+            renderStep2();
+        }
+
+        function prevQuestion() {
+            if (state.viewMode === 'focus' && state.currentIndex > 0) {
+                state.currentIndex--;
+                renderStep2();
+                window.scrollTo(0, 0);
+            }
+        }
+
+        function nextQuestion() {
+            const answeredCount = Object.keys(state.scores).length;
+            if (state.viewMode === 'focus' && state.currentIndex < 20 && answeredCount < 21) {
+                state.currentIndex++;
+                renderStep2();
+                window.scrollTo(0, 0);
+            } else {
+                const missing = getMissingItems();
+                if (missing.length > 0) {
+                    showMissingBanner(missing);
+                } else {
+                    goToStep(3);
+                }
+            }
+        }
+
+        /* ---------------------------------------------------------
+           5. SCORING & STATISTICS ENGINE
+           --------------------------------------------------------- */
+        function computeStats() {
+            const itemData = BDI_ITEMS.map(item => {
+                const score = Number(state.scores[item.id]) || 0;
+                const max = item.options[item.options.length - 1].val;
+                const opt = item.options.find(o => o.val === score) || item.options[0];
+                return { id: item.id, title: item.title, cat: item.cat, score, max, text: opt.text };
+            });
+
+            const total = itemData.reduce((s, x) => s + x.score, 0);
+            const pct = Math.round((total / MAX_TOTAL) * 100);
+            const severity = SEVERITY_TIERS.find(t => total >= t.min && total <= t.max) || SEVERITY_TIERS[4];
+            const activeCount = itemData.filter(x => x.score >= 2).length;
+            const suicideItem = itemData.find(x => x.id === 9);
+
+            // Frequency Buckets: 0, 1, 2, 3, 4-5
+            const freqBuckets = [
+                { label: 'الدرجة 0', count: itemData.filter(x => x.score === 0).length, color: '#10B981' },
+                { label: 'الدرجة 1', count: itemData.filter(x => x.score === 1).length, color: '#0284C7' },
+                { label: 'الدرجة 2', count: itemData.filter(x => x.score === 2).length, color: '#D97706' },
+                { label: 'الدرجة 3', count: itemData.filter(x => x.score === 3).length, color: '#EA580C' },
+                { label: 'الدرجة 4 – 5', count: itemData.filter(x => x.score >= 4).length, color: '#DC2626' }
+            ].map(b => ({ ...b, pct: Math.round((b.count / 21) * 100) }));
+
+            // 4 Descriptive Clusters
+            const clusterStats = CLUSTERS.map(cl => {
+                const items = itemData.filter(x => x.cat === cl.key);
+                const raw = items.reduce((s, x) => s + x.score, 0);
+                const max = items.reduce((s, x) => s + x.max, 0);
+                const cpct = Math.round((raw / max) * 100);
+                return { ...cl, raw, max, pct: cpct };
+            });
+
+            const topSymptoms = itemData.filter(x => x.score >= 2).sort((a, b) => b.score - a.score);
+
+            return { itemData, total, pct, severity, activeCount, suicideItem, freqBuckets, clusterStats, topSymptoms };
+        }
+
+        function getCaseInfo() {
+            return {
+                name: document.getElementById('case-name').value.trim() || 'غير محدد',
+                age: document.getElementById('case-age').value.trim() || 'غير محدد',
+                gender: state.gender || 'غير محدد',
+                date: document.getElementById('case-date').value || new Date().toISOString().split('T')[0],
+                examiner: document.getElementById('case-examiner').value.trim() || 'غير محدد',
+                fileNo: document.getElementById('case-file').value.trim() || 'غير محدد'
+            };
+        }
+
+        /* ---------------------------------------------------------
+           6. STEP 3: RENDER REPORT & PURE HTML/CSS CHARTS
+           --------------------------------------------------------- */
+        function renderReport() {
+            const info = getCaseInfo();
+            const stats = computeStats();
+
+            // 1. Conditional Safety Alert (Item 9 >= 1)
+            const alertBox = document.getElementById('safety-alert-box');
+            if (stats.suicideItem.score >= 1) {
+                document.getElementById('safety-alert-text').textContent =
+                    `سجّلت الحالة الدرجة (${stats.suicideItem.score} من 5) في البند رقم 9: «${stats.suicideItem.text}». يُنبّه الأخصائي إلى ضرورة إجراء تقييم فوري لمخاطر إيذاء الذات ومتابعة سريرية عاجلة.`;
+                alertBox.classList.remove('hidden');
+            } else {
+                alertBox.classList.add('hidden');
+            }
+
+            // 2. Meta Grid
+            document.getElementById('report-meta-grid').innerHTML = `
+                <div class="meta-item"><span>الاسم / الرمز:</span> <strong>${escapeHtml(info.name)}</strong></div>
+                <div class="meta-item"><span>العمر:</span> <strong>${escapeHtml(info.age)}</strong></div>
+                <div class="meta-item"><span>الجنس:</span> <strong>${escapeHtml(info.gender)}</strong></div>
+                <div class="meta-item"><span>تاريخ التطبيق:</span> <strong>${escapeHtml(info.date)}</strong></div>
+                <div class="meta-item"><span>الأخصائي / الفاحص:</span> <strong>${escapeHtml(info.examiner)}</strong></div>
+                <div class="meta-item"><span>رقم الملف:</span> <strong>${escapeHtml(info.fileNo)}</strong></div>
+            `;
+
+            // 3. Compact Static Gauge (115x115 CSS conic-gradient)
+            const deg = Math.round((stats.total / MAX_TOTAL) * 360);
+            document.getElementById('rep-gauge').style.background =
+                `conic-gradient(${stats.severity.color} 0deg ${deg}deg, #E2E8F0 ${deg}deg 360deg)`;
+            document.getElementById('rep-total-num').textContent = stats.total;
+            document.getElementById('rep-total-num').style.color = stats.severity.color;
+
+            // 4 KPI Cards
+            document.getElementById('kpi-total').textContent = `${stats.total} / ${MAX_TOTAL}`;
+            document.getElementById('kpi-pct').textContent = `${stats.pct}%`;
+            document.getElementById('kpi-class').textContent = stats.severity.label;
+            document.getElementById('kpi-class').style.color = stats.severity.color;
+            document.getElementById('kpi-active').textContent = `${stats.activeCount} / 21`;
+
+            // 5-Tier Static Severity Ruler
+            document.getElementById('severity-ruler').innerHTML = SEVERITY_TIERS.map(t => {
+                const isAct = t.id === stats.severity.id;
+                return `
+                    <div class="ruler-tier ${isAct ? 'active-tier' : ''}" style="${isAct ? `border-color:${t.color}; background:${t.bg}; color:${t.color};` : ''}">
+                        <span class="tier-range">${t.range}</span>
+                        <span class="tier-name" style="${isAct ? `color:${t.color}; font-weight:800;` : ''}">${t.label}${isAct ? ' ✓' : ''}</span>
+                    </div>
+                `;
+            }).join('');
+
+            // Chart 1: Compact 21-Symptom Severity Grid (Pure HTML/CSS, Zero Clipping)
+            document.getElementById('chart-21-items').innerHTML = stats.itemData.map(it => {
+                const col = getScoreColor(it.score);
+                const wPct = Math.round((it.score / it.max) * 100);
+                return `
+                    <div class="sym21-row">
+                        <div class="sym21-label">${it.id}. ${escapeHtml(it.title)}</div>
+                        <div class="sym21-track">
+                            <div class="sym21-fill" style="width:${wPct}%; background:${col};"></div>
+                        </div>
+                        <div class="sym21-val" style="color:${col};">${it.score}/${it.max}</div>
+                    </div>
+                `;
+            }).join('');
+
+            // Chart 2: Compact Static Donut (110x110 CSS conic-gradient) + Frequency Table
+            let accDeg = 0;
+            const stops = [];
+            stats.freqBuckets.forEach(b => {
+                if (b.count > 0) {
+                    const span = (b.count / 21) * 360;
+                    stops.push(`${b.color} ${accDeg.toFixed(1)}deg ${(accDeg + span).toFixed(1)}deg`);
+                    accDeg += span;
+                }
+            });
+            const donutBg = stops.length ? `conic-gradient(${stops.join(', ')})` : '#E2E8F0';
+            document.getElementById('chart-donut-wrap').innerHTML = `
+                <div class="static-donut" style="background:${donutBg};" aria-label="توزيع الدرجات الإحصائي">
+                    <div class="static-donut-hole">
+                        <strong style="font-size:17px; line-height:1;">21</strong>
+                        <span style="font-size:10px; color:var(--text-muted); font-weight:700;">بنداً</span>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('freq-table-tbody').innerHTML = stats.freqBuckets.map(b => `
+                <tr>
+                    <td class="text-right" style="font-weight:700;"><span class="dot" style="background:${b.color};"></span>${b.label}</td>
+                    <td style="font-weight:800;">${b.count}</td>
+                    <td style="font-weight:800; color:${b.color};">${b.pct}%</td>
+                </tr>
+            `).join('');
+
+            // Chart 3: 4 Descriptive Clusters (Pure HTML/CSS)
+            document.getElementById('chart-clusters-wrap').innerHTML = stats.clusterStats.map(cl => `
+                <div>
+                    <div class="cluster-head">
+                        <strong style="color:${cl.color};">${cl.name}</strong>
+                        <strong style="color:${cl.color};">${cl.raw} / ${cl.max} (${cl.pct}%)</strong>
+                    </div>
+                    <div class="cluster-track">
+                        <div class="cluster-fill" style="width:${cl.pct}%; background:${cl.color};"></div>
+                    </div>
+                </div>
+            `).join('');
+
+            // Top Symptoms (>= 2)
+            const topWrap = document.getElementById('top-symptoms-list');
+            if (stats.topSymptoms.length === 0) {
+                topWrap.innerHTML = `<div style="text-align:center; padding:12px; background:var(--bg-page); border-radius:10px; font-size:13px; color:var(--text-muted); font-weight:700;">لم تُسجّل أي أعراض بدرجة (2 فأكثر) في هذا التقييم.</div>`;
+            } else {
+                topWrap.innerHTML = stats.topSymptoms.map(it => {
+                    const col = getScoreColor(it.score);
+                    return `
+                        <div class="top-sym-item" style="border-right-color:${col};">
+                            <div class="top-sym-head">
+                                <span>${it.id}. ${escapeHtml(it.title)}</span>
+                                <span style="color:${col};">${it.score} / ${it.max}</span>
+                            </div>
+                            <div style="color:var(--text-body);">${escapeHtml(it.text)}</div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // Auto Clinical Notes
+            const notesInput = document.getElementById('clinical-notes-input');
+            if (!state.manualNotes || !notesInput.value.trim()) {
+                notesInput.value = generateClinicalNotes(info, stats);
+            }
+            syncPrintNotes();
+
+            // Appendix 21 Table
+            document.getElementById('appendix-21-tbody').innerHTML = stats.itemData.map(it => {
+                const col = getScoreColor(it.score);
+                return `
+                    <tr>
+                        <td style="font-weight:800;">${it.id}</td>
+                        <td class="text-right" style="font-weight:700;">${escapeHtml(it.title)}</td>
+                        <td class="text-right">${escapeHtml(it.text)}</td>
+                        <td style="font-weight:800; color:${col};">${it.score} / ${it.max}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function generateClinicalNotes(info, stats) {
+            const topCluster = [...stats.clusterStats].sort((a, b) => b.pct - a.pct)[0];
+            const lines = [];
+            lines.push(`ملخص التقييم الإكلينيكي:`);
+            lines.push(`بتطبيق مقياس بيك للاكتئاب النفسي (BDI) على الحالة (${info.name}) بتاريخ (${info.date})، بلغت الدرجة الكلية (${stats.total} من 73) بنسبة (${stats.pct}%)، وتقع النتيجة ضمن فئة: [${stats.severity.label}].`);
+            lines.push(`كما بلغ عدد الأعراض النشطة (الدرجة ≥ 2) عدد (${stats.activeCount}) من أصل 21 بنداً، وظهر أعلى تركيز وصفي في مجال (${topCluster.name}) بنسبة (${topCluster.pct}%).`);
+
+            if (stats.suicideItem.score >= 1) {
+                lines.push('');
+                lines.push(`تنبيه سريري عاجل: سجّلت الحالة الدرجة (${stats.suicideItem.score}) في بند الأفكار الانتحارية، مما يستدعي تقييماً فورياً لمخاطر إيذاء الذات وتدخلًا متخصصاً عاجلاً.`);
+            }
+
+            lines.push('');
+            lines.push(`التوصيات الإكلينيكية المقترحة:`);
+            if (stats.total <= 9) {
+                lines.push(`1. تقع النتيجة ضمن المدى الطبيعي (لا يوجد اكتئاب)؛ يُنصح بالاستمرار في نمط حياة متوازن ودعم نفسي وقائي عند الحاجة.`);
+            } else if (stats.total <= 15) {
+                lines.push(`1. تشير النتيجة إلى أعراض اكتئاب بسيط؛ يُنصح بمتابعة إرشادية وتطبيق مهارات التنشيط السلوكي وتنظيم النوم وإدارة الضغوط.`);
+            } else if (stats.total <= 23) {
+                lines.push(`1. تشير النتيجة إلى اكتئاب متوسط؛ يُوصى بجلسات علاج معرفي سلوكي (CBT) لمعالجة الأفكار السلبية والأعراض الأعلى شدة.`);
+            } else {
+                lines.push(`1. تشير النتيجة إلى مستوى مرتفع من الأعراض (${stats.severity.label})؛ يُوصى بإجراء تقييم إكلينيكي شامل عاجل لدى طبيب نفسي وأخصائي نفسي لوضع خطة علاجية متكاملة.`);
+            }
+            lines.push(`2. تُعد نتائج هذا المقياس أداة فحص وتقدير مساعدة، ولا تُغني عن المقابلة الإكلينيكية الشاملة والتشخيص الطبي المتخصص.`);
+            return lines.join('\n');
+        }
+
+        function regenerateNotes() {
+            const info = getCaseInfo();
+            const stats = computeStats();
+            state.manualNotes = false;
+            document.getElementById('clinical-notes-input').value = generateClinicalNotes(info, stats);
+            syncPrintNotes();
+            showToast('تمت إعادة توليد الملاحظات التلقائية', '#0F766E');
+        }
+
+        function syncPrintNotes() {
+            document.getElementById('clinical-notes-print').textContent =
+                document.getElementById('clinical-notes-input').value;
+        }
+
+        function toggleAppendixPrint(show) {
+            document.getElementById('appendix-21-card').classList.toggle('hidden', !show);
+        }
+
+        function printReport() {
+            syncPrintNotes();
+            window.print();
+        }
+
+        /* ---------------------------------------------------------
+           7. SAVED CASES (localStorage) & DEMO / RESET
+           --------------------------------------------------------- */
+        function getSavedCases() {
+            try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
+            catch { return []; }
+        }
+
+        function updateSavedCount() {
+            document.getElementById('saved-count-badge').textContent = getSavedCases().length;
+        }
+
+        function saveCurrentCase() {
+            const info = getCaseInfo();
+            const stats = computeStats();
+            const list = getSavedCases();
+
+            list.unshift({
+                id: Date.now(),
+                info,
+                scores: { ...state.scores },
+                notes: document.getElementById('clinical-notes-input').value,
+                total: stats.total,
+                severity: stats.severity.label
+            });
+
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+            updateSavedCount();
+            showToast(`تم حفظ حالة "${info.name}" بنجاح`, '#0F766E');
+        }
+
+        function openSavedModal() {
+            const list = getSavedCases();
+            const container = document.getElementById('saved-cases-list');
+
+            if (!list.length) {
+                container.innerHTML = `<div style="text-align:center; padding:28px 10px; color:var(--text-muted); font-size:13.5px; font-weight:700;">لا توجد حالات محفوظة حالياً</div>`;
+            } else {
+                container.innerHTML = list.map(c => `
+                    <div class="saved-card">
+                        <div class="actions-row" style="margin-bottom:8px;">
+                            <div>
+                                <div style="font-size:14px; font-weight:800;">${escapeHtml(c.info.name)}</div>
+                                <div style="font-size:12px; color:var(--text-muted);">${escapeHtml(c.info.date)} • الدرجة: <strong>${c.total}/73</strong></div>
+                            </div>
+                            <span style="font-size:11px; font-weight:800; padding:3px 8px; border-radius:6px; background:#FFFFFF; border:1px solid var(--border-soft);">${escapeHtml(c.severity)}</span>
+                        </div>
+                        <div class="actions-group">
+                            <button type="button" class="btn btn-primary" style="flex:1; min-height:36px; padding:6px 10px; font-size:12px;" onclick="loadSavedCase(${c.id})">استرجاع</button>
+                            <button type="button" class="btn btn-danger-outline" style="min-height:36px; padding:6px 12px; font-size:12px;" onclick="deleteSavedCase(${c.id})">حذف</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            document.getElementById('saved-modal').classList.remove('hidden');
+        }
+
+        function closeSavedModal() {
+            document.getElementById('saved-modal').classList.add('hidden');
+        }
+
+        function loadSavedCase(id) {
+            const rec = getSavedCases().find(c => c.id === id);
+            if (!rec) return;
+
+            document.getElementById('case-name').value = rec.info.name === 'غير محدد' ? '' : rec.info.name;
+            document.getElementById('case-age').value = rec.info.age === 'غير محدد' ? '' : rec.info.age;
+            setGender(rec.info.gender === 'غير محدد' ? '' : rec.info.gender);
+            document.getElementById('case-date').value = rec.info.date;
+            document.getElementById('case-examiner').value = rec.info.examiner === 'غير محدد' ? '' : rec.info.examiner;
+            document.getElementById('case-file').value = rec.info.fileNo === 'غير محدد' ? '' : rec.info.fileNo;
+
+            state.scores = { ...rec.scores };
+            document.getElementById('clinical-notes-input').value = rec.notes || '';
+            state.manualNotes = Boolean(rec.notes);
+
+            closeSavedModal();
+            showToast(`تم استرجاع حالة "${rec.info.name}"`, '#0F766E');
+            goToStep(3);
+        }
+
+        function deleteSavedCase(id) {
+            const updated = getSavedCases().filter(c => c.id !== id);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+            updateSavedCount();
+            openSavedModal();
+            showToast('تم حذف الحالة');
+        }
+
+        function fillDemoCase() {
+            document.getElementById('case-name').value = 'حالة تجريبية رقم 101';
+            document.getElementById('case-age').value = '29 سنة';
+            setGender('ذكر');
+            document.getElementById('case-date').value = new Date().toISOString().split('T')[0];
+            document.getElementById('case-examiner').value = '';
+            document.getElementById('case-file').value = 'BDI-2026-101';
+
+            // Realistic moderate depression sample (Total = 20)
+            const sample = [2, 1, 1, 2, 1, 0, 1, 1, 0, 1, 1, 1, 2, 0, 2, 1, 2, 1, 0, 0, 0];
+            BDI_ITEMS.forEach((item, idx) => {
+                state.scores[item.id] = sample[idx];
+            });
+            state.manualNotes = false;
+            showToast('تمت التعبئة التجريبية للمعاينة', '#0F766E');
+            goToStep(3);
+        }
+
+        function startNewCase() {
+            ['case-name', 'case-age', 'case-examiner', 'case-file'].forEach(id => document.getElementById(id).value = '');
+            document.getElementById('case-date').value = new Date().toISOString().split('T')[0];
+            setGender('');
+            state.scores = {};
+            state.currentIndex = 0;
+            state.manualNotes = false;
+            showToast('تم بدء تقييم جديد');
+            goToStep(1);
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+    </script>
+</body>
+</html>
